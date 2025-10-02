@@ -537,9 +537,10 @@ if (document.querySelectorAll('img[data-src]').length > 0) {
     lazyLoadImages();
 }
 
-// Minimalistic Animations - Intersection Observer
-function initMinimalisticAnimations() {
-    const animatedElements = document.querySelectorAll('.fade-in-up, .fade-in-delay');
+// Enhanced Animations - Intersection Observer
+function initEnhancedAnimations() {
+    // Select all animated elements
+    const animatedElements = document.querySelectorAll('.fade-in-up, .fade-in-delay, .fade-in-left, .fade-in-right, .scale-in, .rotate-in, .slide-in-top');
     
     const observer = new IntersectionObserver((entries) => {
         entries.forEach(entry => {
@@ -556,7 +557,100 @@ function initMinimalisticAnimations() {
     animatedElements.forEach(element => {
         observer.observe(element);
     });
+
+    // Handle bounce-in animations (already have CSS animation)
+    const bounceElements = document.querySelectorAll('.bounce-in');
+    const bounceObserver = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                entry.target.style.opacity = '1';
+                bounceObserver.unobserve(entry.target);
+            }
+        });
+    }, {
+        threshold: 0.2
+    });
+
+    bounceElements.forEach(element => {
+        bounceObserver.observe(element);
+    });
 }
 
-// Initialize minimalistic animations
-initMinimalisticAnimations();
+// Initialize skill bar animations
+function animateSkillBars() {
+    const skillBars = document.querySelectorAll('.skill-progress');
+    
+    const skillObserver = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                const progressBar = entry.target;
+                const width = progressBar.getAttribute('data-width');
+                
+                // Animate the skill bar
+                setTimeout(() => {
+                    progressBar.style.width = width;
+                    progressBar.style.transition = 'width 1.5s ease-in-out';
+                }, 300);
+                
+                skillObserver.unobserve(entry.target);
+            }
+        });
+    }, {
+        threshold: 0.5
+    });
+
+    skillBars.forEach(bar => {
+        skillObserver.observe(bar);
+    });
+}
+
+// Add floating animation to profile image
+function addFloatingAnimation() {
+    const profileImg = document.querySelector('.profile-img');
+    if (profileImg) {
+        profileImg.style.animation = 'float 3s ease-in-out infinite';
+    }
+}
+
+// CSS for floating animation
+const floatingCSS = `
+@keyframes float {
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(-10px); }
+}
+`;
+
+// Add floating CSS to the page
+const style = document.createElement('style');
+style.textContent = floatingCSS;
+document.head.appendChild(style);
+
+// Add subtle parallax effect
+function addParallaxEffect() {
+    window.addEventListener('scroll', () => {
+        const scrolled = window.pageYOffset;
+        const hero = document.querySelector('.hero');
+        
+        if (hero) {
+            const rate = scrolled * -0.5;
+            hero.style.transform = `translateY(${rate}px)`;
+        }
+        
+        // Animate elements on scroll
+        const elements = document.querySelectorAll('.animate-on-scroll');
+        elements.forEach(element => {
+            const elementTop = element.offsetTop;
+            const elementVisible = 150;
+            
+            if (scrolled > elementTop - elementVisible) {
+                element.classList.add('animated');
+            }
+        });
+    });
+}
+
+// Initialize all animations
+initEnhancedAnimations();
+animateSkillBars();
+addFloatingAnimation();
+addParallaxEffect();
