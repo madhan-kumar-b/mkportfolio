@@ -649,8 +649,206 @@ function addParallaxEffect() {
     });
 }
 
+// Enhanced Navbar Animations
+function initNavbarAnimations() {
+    const navbar = document.querySelector('.navbar');
+    let lastScrollY = window.scrollY;
+    let ticking = false;
+
+    function updateNavbar() {
+        const scrollY = window.scrollY;
+        
+        // Add scrolled class for enhanced styling
+        if (scrollY > 50) {
+            navbar.classList.add('scrolled');
+        } else {
+            navbar.classList.remove('scrolled');
+        }
+        
+        // Hide/show navbar on scroll
+        if (scrollY > lastScrollY && scrollY > 100) {
+            navbar.classList.add('hidden');
+        } else {
+            navbar.classList.remove('hidden');
+        }
+        
+        lastScrollY = scrollY;
+        ticking = false;
+    }
+
+    function requestTick() {
+        if (!ticking) {
+            requestAnimationFrame(updateNavbar);
+            ticking = true;
+        }
+    }
+
+    window.addEventListener('scroll', requestTick);
+    
+    // Add click animation to nav links
+    const navLinks = document.querySelectorAll('.nav-link');
+    navLinks.forEach(link => {
+        link.addEventListener('click', function(e) {
+            e.preventDefault();
+            
+            // Create ripple effect
+            const ripple = document.createElement('span');
+            const rect = this.getBoundingClientRect();
+            const size = Math.max(rect.width, rect.height);
+            const x = e.clientX - rect.left - size / 2;
+            const y = e.clientY - rect.top - size / 2;
+            
+            ripple.style.width = ripple.style.height = size + 'px';
+            ripple.style.left = x + 'px';
+            ripple.style.top = y + 'px';
+            ripple.classList.add('ripple');
+            
+            this.appendChild(ripple);
+            
+            setTimeout(() => {
+                ripple.remove();
+            }, 600);
+            
+            // Smooth scroll to target
+            const targetId = this.getAttribute('href');
+            const targetSection = document.querySelector(targetId);
+            if (targetSection) {
+                targetSection.scrollIntoView({
+                    behavior: 'smooth',
+                    block: 'start'
+                });
+            }
+        });
+    });
+    
+    // Active link highlighting
+    function updateActiveLink() {
+        const sections = document.querySelectorAll('section[id]');
+        const scrollPosition = window.scrollY + 100;
+        
+        sections.forEach(section => {
+            const sectionTop = section.offsetTop;
+            const sectionHeight = section.offsetHeight;
+            const sectionId = section.getAttribute('id');
+            
+            if (scrollPosition >= sectionTop && scrollPosition < sectionTop + sectionHeight) {
+                navLinks.forEach(link => link.classList.remove('active'));
+                const activeLink = document.querySelector(`a[href="#${sectionId}"]`);
+                if (activeLink) {
+                    activeLink.classList.add('active');
+                }
+            }
+        });
+    }
+    
+    window.addEventListener('scroll', updateActiveLink);
+    updateActiveLink(); // Initialize active link
+}
+
+// Contact Section Enhanced Animations
+function initContactAnimations() {
+    // Form input animations
+    const formInputs = document.querySelectorAll('.form-input');
+    
+    formInputs.forEach(input => {
+        // Focus animation
+        input.addEventListener('focus', function() {
+            this.parentElement.classList.add('focused');
+            
+            // Create ripple effect
+            const ripple = document.createElement('div');
+            ripple.classList.add('input-ripple');
+            this.parentElement.appendChild(ripple);
+            
+            setTimeout(() => ripple.remove(), 600);
+        });
+        
+        // Blur animation
+        input.addEventListener('blur', function() {
+            if (!this.value) {
+                this.parentElement.classList.remove('focused');
+            }
+        });
+        
+        // Typing animation
+        input.addEventListener('input', function() {
+            this.classList.add('typing');
+            clearTimeout(this.typingTimer);
+            this.typingTimer = setTimeout(() => {
+                this.classList.remove('typing');
+            }, 500);
+        });
+    });
+    
+    // Contact item hover animations
+    const contactItems = document.querySelectorAll('.contact-item');
+    contactItems.forEach((item, index) => {
+        item.addEventListener('mouseenter', function() {
+            this.style.animationDelay = `${index * 0.1}s`;
+            this.classList.add('contact-hover');
+        });
+        
+        item.addEventListener('mouseleave', function() {
+            this.classList.remove('contact-hover');
+        });
+    });
+    
+    // Social links enhanced animations
+    const socialLinks = document.querySelectorAll('.social-link');
+    socialLinks.forEach((link, index) => {
+        link.addEventListener('mouseenter', function() {
+            // Create glow effect
+            this.classList.add('social-glow');
+            
+            // Animate other links
+            socialLinks.forEach((otherLink, otherIndex) => {
+                if (otherIndex !== index) {
+                    otherLink.classList.add('social-dim');
+                }
+            });
+        });
+        
+        link.addEventListener('mouseleave', function() {
+            this.classList.remove('social-glow');
+            socialLinks.forEach(otherLink => {
+                otherLink.classList.remove('social-dim');
+            });
+        });
+        
+        // Click animation
+        link.addEventListener('click', function(e) {
+            const rect = this.getBoundingClientRect();
+            const x = e.clientX - rect.left;
+            const y = e.clientY - rect.top;
+            
+            const clickRipple = document.createElement('div');
+            clickRipple.classList.add('click-ripple');
+            clickRipple.style.left = x + 'px';
+            clickRipple.style.top = y + 'px';
+            
+            this.appendChild(clickRipple);
+            
+            setTimeout(() => clickRipple.remove(), 600);
+        });
+    });
+    
+    // Submit button animation
+    const submitBtn = document.querySelector('.btn-animate');
+    if (submitBtn) {
+        submitBtn.addEventListener('mouseenter', function() {
+            this.classList.add('btn-hover');
+        });
+        
+        submitBtn.addEventListener('mouseleave', function() {
+            this.classList.remove('btn-hover');
+        });
+    }
+}
+
 // Initialize all animations
 initEnhancedAnimations();
 animateSkillBars();
 addFloatingAnimation();
 addParallaxEffect();
+initNavbarAnimations();
+initContactAnimations();
